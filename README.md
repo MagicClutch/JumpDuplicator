@@ -1,11 +1,11 @@
 # Jump Duplicator
 
-Jump Duplicator is a server-side Fabric mod for Minecraft Java Edition 26.2. When a survival or adventure player starts a valid jump, nearby non-player entities are copied around the player.
+Jump Duplicator is a server-side Fabric mod for Minecraft Java Edition 26.1.2. When a survival or adventure player starts a valid jump, nearby non-player entities are copied around the player.
 
 ## Installation
 
-1. Install Fabric Loader 0.19.3 or newer for Minecraft 26.2.
-2. Install Fabric API for Minecraft 26.2 on the server.
+1. Install Fabric Loader 0.19.3 or newer for Minecraft 26.1.2.
+2. Install Fabric API for Minecraft 26.1.2 on the server.
 3. Put the built `jumpduplicator` JAR into the server `mods` folder.
 4. Start the server once to create `config/jumpduplicator.json`.
 
@@ -32,6 +32,7 @@ The remapped mod JAR is written to `build/libs/`.
 Root command aliases:
 
 - `/jumpduplicator`
+- `/duplicator`
 - `/jumpdupe`
 - `/jd`
 
@@ -49,6 +50,12 @@ Available commands:
 - `/jumpduplicator maxentities <amount>`
 - `/jumpduplicator notify <true|false>`
 - `/jumpduplicator duplicate`
+- `/jumpduplicator config radius <value>`
+- `/jumpduplicator config offset <value>`
+- `/jumpduplicator config amount <value>`
+- `/jumpduplicator config cooldown <ticks>`
+- `/jumpduplicator config maxentities <amount>`
+- `/jumpduplicator config notify <true|false>`
 
 Administrative commands require the configured vanilla permission level. `/jumpduplicator duplicate` manually runs duplication for the executing player.
 
@@ -62,8 +69,8 @@ The config file is `config/jumpduplicator.json` and is created automatically on 
   "radius": 16.0,
   "verticalOffset": 1.0,
   "duplicationAmount": 1,
-  "cooldownTicks": 0,
-  "maximumEntitiesPerJump": 100,
+  "cooldownTicks": 1,
+  "maximumEntitiesPerJump": 1000,
   "duplicateItems": true,
   "duplicateOnlySingleItems": true,
   "duplicateExperienceOrbs": true,

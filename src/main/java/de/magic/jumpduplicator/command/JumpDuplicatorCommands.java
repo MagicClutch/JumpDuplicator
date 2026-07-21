@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.magic.jumpduplicator.config.ConfigManager;
 import de.magic.jumpduplicator.config.JumpDuplicatorConfig;
 import de.magic.jumpduplicator.duplication.EntityDuplicationService;
@@ -25,6 +26,7 @@ public final class JumpDuplicatorCommands {
     public static void register(ConfigManager configManager, CooldownManager cooldownManager, EntityDuplicationService duplicationService) {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             registerRoot(dispatcher, registryAccess, "jumpduplicator", configManager, cooldownManager, duplicationService);
+            registerRoot(dispatcher, registryAccess, "duplicator", configManager, cooldownManager, duplicationService);
             registerRoot(dispatcher, registryAccess, "jumpdupe", configManager, cooldownManager, duplicationService);
             registerRoot(dispatcher, registryAccess, "jd", configManager, cooldownManager, duplicationService);
         });
@@ -38,18 +40,49 @@ public final class JumpDuplicatorCommands {
                 .then(Commands.literal("enable").requires(source -> isAdmin(source, configManager)).executes(command -> setEnabled(command.getSource(), configManager, true)))
                 .then(Commands.literal("disable").requires(source -> isAdmin(source, configManager)).executes(command -> setEnabled(command.getSource(), configManager, false)))
                 .then(Commands.literal("reload").requires(source -> isAdmin(source, configManager)).executes(command -> reload(command.getSource(), configManager, cooldownManager)))
-                .then(Commands.literal("radius").requires(source -> isAdmin(source, configManager))
-                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(1.0D, 128.0D)).executes(command -> setRadius(command.getSource(), configManager, DoubleArgumentType.getDouble(command, "value")))))
-                .then(Commands.literal("offset").requires(source -> isAdmin(source, configManager))
-                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(-64.0D, 64.0D)).executes(command -> setOffset(command.getSource(), configManager, DoubleArgumentType.getDouble(command, "value")))))
-                .then(Commands.literal("amount").requires(source -> isAdmin(source, configManager))
-                        .then(Commands.argument("value", IntegerArgumentType.integer(1, 10)).executes(command -> setAmount(command.getSource(), configManager, IntegerArgumentType.getInteger(command, "value")))))
-                .then(Commands.literal("cooldown").requires(source -> isAdmin(source, configManager))
-                        .then(Commands.argument("ticks", IntegerArgumentType.integer(0, 72000)).executes(command -> setCooldown(command.getSource(), configManager, IntegerArgumentType.getInteger(command, "ticks")))))
-                .then(Commands.literal("maxentities").requires(source -> isAdmin(source, configManager))
-                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000)).executes(command -> setMaxEntities(command.getSource(), configManager, IntegerArgumentType.getInteger(command, "amount")))))
-                .then(Commands.literal("notify").requires(source -> isAdmin(source, configManager))
-                        .then(Commands.argument("value", BoolArgumentType.bool()).executes(command -> setNotify(command.getSource(), configManager, BoolArgumentType.getBool(command, "value"))))));
+                .then(radiusCommand(configManager))
+                .then(offsetCommand(configManager))
+                .then(amountCommand(configManager))
+                .then(cooldownCommand(configManager))
+                .then(maxEntitiesCommand(configManager))
+                .then(notifyCommand(configManager))
+                .then(Commands.literal("config")
+                        .then(radiusCommand(configManager))
+                        .then(offsetCommand(configManager))
+                        .then(amountCommand(configManager))
+                        .then(cooldownCommand(configManager))
+                        .then(maxEntitiesCommand(configManager))
+                        .then(notifyCommand(configManager))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> radiusCommand(ConfigManager configManager) {
+        return Commands.literal("radius").requires(source -> isAdmin(source, configManager))
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(1.0D, 128.0D)).executes(command -> setRadius(command.getSource(), configManager, DoubleArgumentType.getDouble(command, "value"))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> offsetCommand(ConfigManager configManager) {
+        return Commands.literal("offset").requires(source -> isAdmin(source, configManager))
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(-64.0D, 64.0D)).executes(command -> setOffset(command.getSource(), configManager, DoubleArgumentType.getDouble(command, "value"))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> amountCommand(ConfigManager configManager) {
+        return Commands.literal("amount").requires(source -> isAdmin(source, configManager))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1, 10)).executes(command -> setAmount(command.getSource(), configManager, IntegerArgumentType.getInteger(command, "value"))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> cooldownCommand(ConfigManager configManager) {
+        return Commands.literal("cooldown").requires(source -> isAdmin(source, configManager))
+                .then(Commands.argument("ticks", IntegerArgumentType.integer(0, 72000)).executes(command -> setCooldown(command.getSource(), configManager, IntegerArgumentType.getInteger(command, "ticks"))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> maxEntitiesCommand(ConfigManager configManager) {
+        return Commands.literal("maxentities").requires(source -> isAdmin(source, configManager))
+                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000)).executes(command -> setMaxEntities(command.getSource(), configManager, IntegerArgumentType.getInteger(command, "amount"))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> notifyCommand(ConfigManager configManager) {
+        return Commands.literal("notify").requires(source -> isAdmin(source, configManager))
+                .then(Commands.argument("value", BoolArgumentType.bool()).executes(command -> setNotify(command.getSource(), configManager, BoolArgumentType.getBool(command, "value"))));
     }
 
     private static boolean isAdmin(CommandSourceStack source, ConfigManager configManager) {
